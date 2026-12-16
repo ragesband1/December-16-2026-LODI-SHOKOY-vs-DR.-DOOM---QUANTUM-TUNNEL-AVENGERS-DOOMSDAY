@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LODI SHOKOY vs DR. DOOM - QUANTUM TUNNEL | AVENGERS DOOMSDAY</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden}
+#game{height:100vh;background:linear-gradient(180deg,#001100,#003300,#000);position:relative;overflow:hidden}
+.tunnel{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 40px, #00ff0044 40px 45px, #000 45px 90px);animation:spin 6s linear infinite;opacity:.4}
+@keyframes spin{to{transform:scale(1.5) rotate(360deg)}}
+.top{display:flex;gap:6px;padding:10px;position:relative;z-index:5;flex-wrap:wrap}
+.stat{flex:1;min-width:110px;background:#000c;border:2px solid #00ff00;border-radius:12px;padding:8px;text-align:center;font-size:12px;font-weight:bold}
+#hpBar{height:12px;background:#333;border-radius:20px;overflow:hidden;margin-top:4px}
+#hpFill{height:100%;background:linear-gradient(90deg,#00ff00,#ffd600);width:100%;transition:.3s}
+#arena{height:48vh;position:relative;z-index:3;border:3px solid #00ff00;border-radius:16px;margin:0 10px;background:#001a00aa;overflow:hidden}
+#lodi{position:absolute;left:8%;top:45%;font-size:60px;transition:all .4s;filter:drop-shadow(0 0 15px #00ff00)}
+#lodi.swim{animation:swim .4s}@keyframes swim{0%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-20px) rotate(10deg)}100%{transform:translateY(0)}}
+#doom{position:absolute;right:5%;top:35%;font-size:85px;transition:all .5s;filter:drop-shadow(0 0 20px #00ff00)}
+#doom.attack{animation:shake .3s}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-15px)}75%{transform:translateX(15px)}}
+#portal{position:absolute;right:2%;top:20%;font-size:40px;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.3)}}
+#finish{position:absolute;right:0;top:0;bottom:0;width:8px;background:gold;box-shadow:0 0 20px gold}
+#wordBox{position:relative;z-index:5;background:#000d;border:2px solid #00ff00;border-radius:14px;margin:10px;padding:12px;text-align:center}
+#target{font-size:28px;letter-spacing:4px;color:#ffd600;font-weight:bold}
+#target span.ok{color:#00ff00}#target span.bad{color:#ff2222}
+input{width:100%;padding:14px;border-radius:12px;border:0;font-size:20px;text-align:center;text-transform:uppercase;margin-top:8px}
+button{padding:10px 14px;border-radius:10px;border:0;font-weight:bold;cursor:pointer;background:#00ff00;color:#000;margin:4px}
+.b2{background:#ffd600}.b3{background:#ff2d78;color:#fff}
+#powers{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.power{font-size:11px;background:#001a00;border:1px solid #00ff00;border-radius:20px;padding:5px 8px}
+.power.active{background:#ff2d78}
+#story{font-size:12px;line-height:1.5;background:#000a;padding:8px;border-radius:10px;margin:8px 10px;position:relative;z-index:5}
+</style></head><body>
+<div id="game"><div class="tunnel"></div>
+<div class="top">
+<div class="stat">🐶 LODI SHOKOY<br>HP: <span id="hpText">10</span><div id="hpBar"><div id="hpFill"></div></div></div>
+<div class="stat">💎 GEMS<br><span id="gems">10</span></div>
+<div class="stat">🎯 LEVEL<br><span id="lvl">1</span> / 100</div>
+<div class="stat">🌀 QUANTUM TUNNEL<br><span id="dist">0</span>m / 100m</div>
+<div class="stat">👹 DOOM<br><span id="doomHp">100</span> HP</div>
+</div>
+
+<div id="arena">
+<div id="lodi">🐶<div style="font-size:11px;background:#00ff00;color:#000;border-radius:10px;padding:2px">LODI SHOKOY</div></div>
+<div id="doom">🧑‍🎤<div style="font-size:11px;background:#00ff00;color:#000;border-radius:10px;padding:2px">DR. DOOM</div></div>
+<div id="portal">🌀</div><div id="finish"></div>
+</div>
+
+<div id="wordBox">
+<div style="font-size:12px">TYPE MO PARA LUMANGOY SI LODI! TAMA = +1 LIFE, MALI = -1 LIFE!</div>
+<div id="target">SHOKOY</div>
+<input id="inp" placeholder="TYPE DITO PARA MABUHAY SI LODI..." autocomplete="off">
+<div>
+<button onclick="speak('May the Force be with you, Lodi Shokoy!')">🔊 AI VOICE: LODI</button>
+<button class="b2" onclick="toggleMusic()">🎵 MUSIC: DOOMSDAY</button>
+<button class="b3" onclick="doomPower()">👹 DOOM POWER!</button>
+</div>
+<p id="msg" style="font-size:13px">Goodluck! Nasa ilalim ka ng portal! Hanapin mo lagusan!</p>
+<div id="powers"></div>
+</div>
+
+<div id="story"><b>KWENTO:</b> Si Lodi Shokoy, galing Curse in Spaceship, nahulog sa bangin matapos pumasok sa tunnel ng puno na parang Alice in Wonderland. Ngayon lumalangoy sya sa green horror quantum tunnel ni Ant-Man. Hinahabol sya ni Dr. Doom. Pag nakarating sya sa finish line, maiiwan si Doom sa portal at ma-trap sya. Pag namatay si Lodi, sasakupin ni Doom ang mundo. <b>May The Force Be With You - Realms of Patriots!</b></div>
+</div>
+
+<script>
+let hp=10, gems=10, level=1, dist=0, doomHp=100, maxHp=10;
+let powers=[
+"1. GREEN POWER ARMOR","2. MAGIC SORCERY","3. GENIUS INTELLECT","4. DOOMBOTS","5. GREEN ENERGY BLAST","6. FORCE FIELD","7. MIND CONTROL","8. TIME TRAVEL","9. SUPER STRENGTH","10. GOD DOOM FORM"];
+let words=['SHOKOY','LODI','GEMS','DOOM','TUNNEL','QUANTUM','PORTAL','ALICE','WONDERLAND','SPACESHIP','CURSE','FORCE','PATRIOTS','AVENGERS','DOOMSDAY','ANTMAN','HORROR','APOCALYPTIC','FINISH','LAGUSAN','SWIM','SURVIVE','LIFE','POWER','GREEN'];
+let cur='SHOKOY';
+let audioCtx, musicOn=false, mt;
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1;u.pitch=0.7;speechSynthesis.speak(u)}
+function sfx(f){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.15,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.3);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.3)}catch(e){}}
+function toggleMusic(){musicOn=!musicOn;if(musicOn){speak('Avengers Doomsday music on! Goodluck Lodi!');mt=setInterval(()=>sfx(Math.random()*500+100),350)}else{clearInterval(mt)}}
+function renderPowers(active=-1){document.getElementById('powers').innerHTML=powers.map((p,i)=>`<span class="power ${i==active?'active':''}">${p}</span>`).join('')}
+function update(){
+document.getElementById('hpText').innerText=hp;
+document.getElementById('hpFill').style.width=(hp/maxHp*100)+'%';
+document.getElementById('gems').innerText=gems;
+document.getElementById('lvl').innerText=level;
+document.getElementById('dist').innerText=dist;
+document.getElementById('doomHp').innerText=doomHp;
+let l=document.getElementById('lodi');l.style.left=(8+dist*0.75)+'%';
+let d=document.getElementById('doom');d.style.right=(5+dist*0.1)+'%';
+}
+function newWord(){cur=words[Math.floor(Math.random()*words.length)];document.getElementById('target').innerText=cur}
+function doomPower(){
+let i=Math.floor(Math.random()*10);renderPowers(i);
+let doom=document.getElementById('doom');doom.classList.add('attack');setTimeout(()=>doom.classList.remove('attack'),300);
+document.getElementById('msg').innerText='👹 DOOM GUMAMIT NG: '+powers[i]+'! Bilisan mo mag-type, Lodi!';
+speak('Doom power! '+powers[i]);sfx(100);
+}
+let inp=document.getElementById('inp');
+inp.addEventListener('input',()=>{
+let v=inp.value.toUpperCase();
+let html='';for(let i=0;i<cur.length;i++){let c=v[i]||'';if(c==cur[i])html+=`<span class="ok">${cur[i]}</span>`;else if(c)html+=`<span class="bad">${cur[i]}</span>`;else html+=`<span>${cur[i]}</span>`}
+document.getElementById('target').innerHTML=html;
+if(v==cur){
+let l=document.getElementById('lodi');l.classList.add('swim');setTimeout(()=>l.classList.remove('swim'),400);
+hp=Math.min(maxHp,hp+1);gems+=1;dist+=10;scoreAdd();sfx(800);
+document.getElementById('msg').innerText='✅ TAMA! +1 LIFE! Lumangoy si Lodi! +1 Gems! Distance: '+dist+'m';
+speak('Tama! Good job Lodi!');
+inp.value='';
+if(dist>=100){
+doomHp-=50;level++;dist=0;
+if(doomHp<=0){alert('🏆 PANALO KA! Nalagpasan mo lagusan! Naiwan si Dr. Doom sa portal, na-trap sya at namatay! Naligtas mo mundo! May The Force Be With You!');doomHp=100;gems+=10}
+else{alert('🎉 LEVEL UP! Nakahanap ka ng lagusan! Level '+level+' na! Pero buhay pa si Doom! Takbo ulit!');speak('Level up!');}
+}
+update();newWord();
+}else if(v.length>=2 && cur.indexOf(v)!==0){
+hp-=1;let doom=document.getElementById('doom');doom.classList.add('attack');setTimeout(()=>doom.classList.remove('attack'),300);
+document.getElementById('msg').innerText='❌ MALI! -1 LIFE! Hinahabol ka ni Doom gamit '+powers[Math.floor(Math.random()*10)]+'!';
+sfx(120);inp.value='';
+if(hp<=0){alert('💀 GAME OVER! Yari ka! Sasakupin ni Dr. Doom ang mundo gamit gayuma pampatay! Magse-self kill yung mga inosente, sya lang mabubuhay! Ulit, Lodi!');speak('Game Over! Doom wins!');hp=10;level=1;dist=0;gems=10;}
+update();
+}
+});
+function scoreAdd(){}
+renderPowers();newWord();update();
+speak('Lodi Shokoy vs Dr Doom! Goodluck!');
+</script></body></html>
